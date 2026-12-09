@@ -15,7 +15,7 @@
 import json, os, sys, time, pathlib, urllib.request, urllib.parse, urllib.error
 from datetime import datetime, timedelta, timezone
 
-API = "https://graph.facebook.com/" + os.environ.get("META_API_VERSION", "v23.0")
+API = "https://graph.facebook.com/" + os.environ.get("META_API_VERSION", "v27.0")
 ZONA = timezone(timedelta(hours=-6))   # Ciudad de México (sin horario de verano desde 2022)
 AQUI = pathlib.Path(__file__).resolve().parent
 CALENDARIO = AQUI / "calendario.json"
