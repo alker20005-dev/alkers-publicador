@@ -1,0 +1,19 @@
+name: Probar conexion con Meta
+
+on:
+  workflow_dispatch:   # solo a mano: revisa token y cuentas, no publica nada
+
+jobs:
+  probar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Probar token, pagina e Instagram
+        env:
+          META_TOKEN: ${{ secrets.META_TOKEN }}
+          FB_PAGE_ID: ${{ secrets.FB_PAGE_ID }}
+          IG_USER_ID: ${{ secrets.IG_USER_ID }}
+        run: python publicar.py --probar
