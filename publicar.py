@@ -57,8 +57,8 @@ def url_media(nombre):
 
 
 # ---------------- Instagram ----------------
-def ig_esperar(contenedor):
-    for _ in range(30):
+def ig_esperar(contenedor, vueltas=30):
+    for _ in range(vueltas):
         st = llamar("GET", contenedor, fields="status_code").get("status_code")
         if st == "FINISHED":
             return
@@ -71,6 +71,11 @@ def ig_esperar(contenedor):
 def ig_publicar(post):
     ig = env("IG_USER_ID")
     imgs = [url_media(m) for m in post["media"]]
+    if post["tipo"] == "reel":   # video vertical .mp4; también sale en el feed
+        c = llamar("POST", f"{ig}/media", media_type="REELS", video_url=imgs[0],
+                   caption=post.get("texto", ""), share_to_feed="true")["id"]
+        ig_esperar(c, vueltas=60)   # los videos tardan más en procesarse (hasta 5 min)
+        return llamar("POST", f"{ig}/media_publish", creation_id=c)["id"]
     if post["tipo"] == "story":
         c = llamar("POST", f"{ig}/media", image_url=imgs[0], media_type="STORIES")["id"]
     elif len(imgs) == 1:
@@ -91,6 +96,8 @@ def ig_publicar(post):
 def fb_publicar(post):
     pg = env("FB_PAGE_ID")
     imgs = [url_media(m) for m in post["media"]]
+    if post["tipo"] == "reel":   # en Facebook sube como video de la página
+        return llamar("POST", f"{pg}/videos", file_url=imgs[0], description=post.get("texto", ""))["id"]
     if post["tipo"] == "story":
         foto = llamar("POST", f"{pg}/photos", url=imgs[0], published="false")["id"]
         return llamar("POST", f"{pg}/photo_stories", photo_id=foto).get("post_id", foto)
